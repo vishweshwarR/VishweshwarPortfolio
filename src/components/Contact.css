@@ -1,0 +1,184 @@
+.contact-section {
+  background-color: var(--bg-obsidian);
+}
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 64px;
+  align-items: end;
+}
+
+.contact-primary {
+  display: flex;
+  flex-direction: column;
+}
+
+.contact-headline {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.6vw, 2.875rem);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+  max-width: 18ch;
+  margin-bottom: 18px;
+}
+
+.contact-lead {
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--text-secondary);
+  max-width: 48ch;
+  margin-bottom: 28px;
+}
+
+.contact-email-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.contact-email-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.contact-copy-btn {
+  position: relative;
+}
+
+.contact-copy-btn.is-copied {
+  border-color: var(--success-border);
+  color: var(--success);
+  animation: copyPulseRing 700ms var(--ease-out-expo) both;
+}
+
+@keyframes copyPulseRing {
+  0% {
+    box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.45);
+  }
+  100% {
+    box-shadow: 0 0 0 10px rgba(52, 211, 153, 0);
+  }
+}
+
+.contact-copy-check {
+  color: var(--success);
+}
+
+.contact-copy-status {
+  min-height: 1.2em;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--success);
+}
+
+/* Secondary Profile Directory */
+.contact-secondary {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.contact-directory-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.contact-directory {
+  margin: 0;
+  border-top: 1px solid var(--border-strong);
+}
+
+.contact-directory-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 18px;
+  border-bottom: 1px solid var(--border-subtle);
+  transition: border-color var(--transition-fast);
+}
+
+.contact-directory-link:hover {
+  border-bottom-color: var(--border-accent);
+}
+
+.contact-directory-identity {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  transition: transform var(--transition-fast);
+}
+
+.contact-directory-link:hover .contact-directory-identity {
+  transform: translateX(4px);
+}
+
+.contact-directory-icon {
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent);
+}
+
+.contact-directory-name {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.contact-directory-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.contact-directory-handle {
+  font-family: var(--font-mono);
+  font-size: 0.78125rem;
+  color: var(--text-muted);
+  transition: color var(--transition-fast);
+}
+
+.contact-directory-link:hover .contact-directory-handle {
+  color: var(--text-secondary);
+}
+
+.contact-directory-arrow {
+  color: var(--text-muted);
+  transition: color var(--transition-fast), transform var(--transition-fast);
+}
+
+.contact-directory-link:hover .contact-directory-arrow {
+  color: var(--accent);
+  transform: translate(2px, -2px);
+}
+
+@media (max-width: 960px) {
+  .contact-grid {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .contact-headline {
+    max-width: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .contact-email-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .contact-directory-handle {
+    display: none;
+  }
+}

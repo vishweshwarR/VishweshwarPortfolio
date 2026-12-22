@@ -1,0 +1,134 @@
+.experience-section {
+  background-color: var(--bg-graphite);
+}
+
+.experience-layout {
+  display: grid;
+  grid-template-columns: 0.85fr 1.25fr;
+  gap: 64px;
+  align-items: start;
+}
+
+.experience-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.experience-note {
+  font-size: 0.96875rem;
+  line-height: 1.65;
+  color: var(--text-secondary);
+  max-width: 38ch;
+}
+
+.experience-ledger {
+  margin: 0;
+  border-top: 1px solid var(--border-strong);
+}
+
+.experience-entry {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 18px;
+  padding-block: 28px;
+  border-bottom: 1px solid var(--border-subtle);
+  transition: border-color var(--transition-fast);
+}
+
+.experience-entry:hover {
+  border-bottom-color: var(--border-strong);
+}
+
+.experience-marker-col {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 6px;
+}
+
+.experience-node {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: var(--bg-graphite);
+  border: 2px solid var(--accent);
+  transition: background-color var(--transition-fast);
+}
+
+.experience-entry:hover .experience-node {
+  background-color: var(--accent);
+}
+
+.experience-stem {
+  width: 1px;
+  flex-grow: 1;
+  margin-top: 10px;
+  background-color: var(--border-subtle);
+}
+
+.experience-entry-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.experience-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.78125rem;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.experience-period {
+  color: var(--accent);
+}
+
+.experience-dot {
+  color: var(--border-strong);
+}
+
+.experience-company {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.experience-role {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.experience-points {
+  margin-top: 10px;
+  padding-left: 18px;
+  list-style: disc;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 900px) {
+  .experience-layout {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+}
+
+@media (max-width: 520px) {
+  .experience-entry {
+    grid-template-columns: 18px 1fr;
+    gap: 14px;
+    padding-block: 22px;
+  }
+}
