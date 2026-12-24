@@ -12,30 +12,23 @@ export function Layout({ children, drawerOpen }: LayoutProps) {
   const [paletteOpen, setPaletteOpen] = useState(false)
 
   useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (drawerOpen) return
+    const handleShortcut = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault()
-        setPaletteOpen((prev) => !prev)
+        if (!drawerOpen && !event.repeat) setPaletteOpen((prev) => !prev)
       }
     }
-
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
+    window.addEventListener('keydown', handleShortcut)
+    return () => window.removeEventListener('keydown', handleShortcut)
   }, [drawerOpen])
 
   return (
-    <div className="app-shell">
-      <a href="#main-content" className="skip-link">
-        Skip to main content
-      </a>
-      <Navbar />
-      <main id="main-content">{children}</main>
+    <>
+      <a href="#main-content" className="skip-link">Skip to main content</a>
+      <Navbar onSearch={() => setPaletteOpen(true)} />
+      <main id="main-content" tabIndex={-1}>{children}</main>
       <Footer />
-      <CommandPalette
-        open={paletteOpen}
-        onClose={() => setPaletteOpen(false)}
-      />
-    </div>
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+    </>
   )
 }

@@ -7,24 +7,23 @@ import { Projects } from './components/Projects'
 import { Research } from './components/Research'
 import { Experience } from './components/Experience'
 import { Contact } from './components/Contact'
-import { CaseStudyDrawer, type CaseStudyId } from './components/CaseStudyDrawer'
+import { CaseStudyDrawer } from './components/CaseStudyDrawer'
+import type { ProjectId } from './data/portfolio'
+import './App.css'
 
 function App() {
-  const [activeDrawerId, setActiveDrawerId] = useState<CaseStudyId | null>(null)
+  const [study, setStudy] = useState<ProjectId | null>(null)
 
   return (
-    <Layout drawerOpen={activeDrawerId !== null}>
+    <Layout drawerOpen={study !== null}>
       <Hero />
+      <Projects onOpenCaseStudy={setStudy} />
+      <Research />
       <About />
       <Skills />
-      <Projects onOpenCaseStudy={setActiveDrawerId} />
-      <Research />
       <Experience />
       <Contact />
-      <CaseStudyDrawer
-        projectId={activeDrawerId}
-        onClose={() => setActiveDrawerId(null)}
-      />
+      {study && <CaseStudyDrawer projectId={study} onClose={() => setStudy(null)} />}
     </Layout>
   )
 }

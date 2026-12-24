@@ -1,0 +1,14 @@
+:where(.portfolio-modal) {
+  max-width: 100%;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: var(--paper);
+  color: var(--ink);
+  overscroll-behavior: contain;
+}
+
+.portfolio-modal::backdrop {
+  background: rgb(12 32 26 / 51%);
+}

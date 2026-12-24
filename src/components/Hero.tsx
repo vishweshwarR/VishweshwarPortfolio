@@ -1,247 +1,168 @@
 import { useId, useState } from 'react'
-import { ArrowRight, ArrowUpRight, Mail } from 'lucide-react'
-import { CONTACT_DATA, HERO_DATA, type SocialLink } from '../data/portfolio'
+import { ArrowDown, ArrowUpRight, MapPin } from 'lucide-react'
+import { CONTACT_DATA, HERO_DATA, RESEARCH_DATA } from '../data/portfolio'
 import './Hero.css'
 
-type DisciplineKey = 'data' | 'ai' | 'app'
+const layers = [
+  {
+    name: 'Software engineering',
+    short: 'Software',
+    tools: 'FastAPI · React · TypeScript',
+    compact: 'React · FastAPI',
+    detail: 'I connect FastAPI services to React and TypeScript interfaces.',
+  },
+  {
+    name: 'Applied ML',
+    short: 'Applied ML',
+    tools: 'Scoring · Online learning',
+    compact: 'Risk scoring',
+    detail: 'I use risk scoring and online learning to explain priorities.',
+  },
+  {
+    name: 'Data analytics',
+    short: 'Analytics',
+    tools: 'SQL · MySQL · Power BI',
+    compact: 'SQL · Power BI',
+    detail: 'I model records in MySQL and define DAX measures in Power BI.',
+  },
+]
 
-const DISCIPLINE_CAPTION: Record<DisciplineKey | 'all', string> = {
-  all: 'SQL & Analytics inform modeling, which powers production software.',
-  data: 'SQL, MySQL schemas, Power BI & DAX modeling across structured datasets.',
-  ai: 'ML risk scoring and online no-regret learning for adaptive prioritization.',
-  app: 'FastAPI backend services paired with clean React & TypeScript interfaces.',
+function SoftwarePlane() {
+  return (
+    <g stroke="currentColor" strokeWidth="1" fill="var(--paper)">
+      <rect x="19" y="19" width="110" height="104" fill="#a8c6ad" />
+      <rect x="14" y="14" width="110" height="104" />
+      <path d="M14 32H124 M39 32V118" />
+      {[21, 27, 33].map(x => <circle key={x} cx={x} cy="23" r="1.7" fill="currentColor" />)}
+      <path d="M22 45h9 M22 54h9 M22 63h9 M22 72h9 M22 81h9 M22 105h9" />
+      <rect x="49" y="43" width="65" height="49" fill="var(--sage)" />
+      <path d="m74 55-12 12 12 12m15-24 12 12-12 12m-4-27-7 30" strokeWidth="3" fill="none" />
+      <path d="M49 102h32m4 0h29m-65 6h18" strokeWidth="2" />
+    </g>
+  )
 }
 
-function EngineeringSystemsDiagram() {
-  const gridId = useId()
-  const [active, setActive] = useState<DisciplineKey | null>(null)
+function LearningPlane() {
+  const columns = [[18, 3], [52, 4], [86, 4], [120, 2]]
+  const points = columns.map(([x, count]) =>
+    Array.from({ length: count }, (_, i) => [x, 69 + 28 * (i - (count - 1) / 2)]),
+  )
+  return (
+    <g stroke="#d2e6d2">
+      {points.slice(1).map((next, i) => points[i].map(([x, y]) =>
+        next.map(([a, b]) => <line key={[x, y, a, b].join('-')} x1={x} y1={y} x2={a} y2={b} strokeOpacity=".74" />),
+      ))}
+      {points.flat().map(([x, y]) => <circle key={x + '-' + y} cx={x} cy={y} r="5" fill="#eff4dc" />)}
+    </g>
+  )
+}
 
-  const stateClass = (key: DisciplineKey) => {
-    if (!active) return ''
-    return active === key ? ' is-focused' : ' is-dimmed'
+function DataPlane() {
+  return (
+    <g stroke="currentColor" fill="var(--paper)">
+      {[8, 25, 42, 59, 76, 93, 110].map((y, row) => (
+        <g key={y}>
+          <rect x="16" y={y} width="106" height="13" fill={row === 0 ? 'currentColor' : '#ecf0e0'} />
+          {row > 0 && <path d={`M34 ${y}v13m35-13v13m25-13v13`} />}
+          {row > 0 && <path d={`M21 ${y+6}h7m12 0h${13+row}m16 0h9m20 0h9`} strokeWidth="2" />}
+        </g>
+      ))}
+    </g>
+  )
+}
+
+const planes = [<SoftwarePlane />, <LearningPlane />, <DataPlane />]
+
+function EngineeringSystemsDiagram() {
+  const id = useId()
+  const [selected, setSelected] = useState<number | null>(null)
+  const [preview, setPreview] = useState<number | null>(null)
+  const active = preview ?? selected
+  function toggle(index: number) {
+    setPreview(null)
+    setSelected(selected === index ? null : index)
   }
 
   return (
-    <figure
-      className="hero-diagram"
-      aria-label="Conceptual architecture linking SQL and Data Analytics to Artificial Intelligence and Software Engineering"
-    >
-      <div className="hero-diagram-top">
-        <span>Engineering Architecture</span>
-        <span>03 Layers</span>
+    <figure className="systems" aria-label="Explore the layers of my engineering work">
+      <div className="systems-visual">
+        <svg className="systems-art" viewBox="0 0 510 374" aria-hidden="true">
+          <defs>
+            <pattern id={id} width="4" height="4" patternTransform="rotate(30)" patternUnits="userSpaceOnUse">
+              <path d="M0 0v4" stroke="currentColor" strokeWidth="1.25" />
+            </pattern>
+          </defs>
+          <g fill="none" stroke="currentColor" strokeWidth=".8" strokeDasharray="3 4" opacity=".65">
+            <path d="M21 49v260M297 49v260M159 2v361M6 256l153 83 154-83M6 284l153-83 154 83" />
+          </g>
+          {[2, 1, 0].map(i => (
+            <g key={i} transform={`translate(21 ${86 + 92 * i})`} className="system-surface"
+              onPointerEnter={event => { if (event.pointerType === 'mouse') setPreview(i) }}
+              onPointerLeave={() => setPreview(null)}
+              onClick={() => toggle(i)}>
+              <g className={`system-plane ${active === i ? 'highlighted' : ''}`}>
+                <g stroke="currentColor" strokeLinejoin="round" strokeWidth="1.35">
+                  <path d="M0 0 138 72 276 0v13L138 85 0 13Z" fill="#c2d7bf" />
+                  <path d="M138 72 276 0v13L138 85Z" fill="currentColor" />
+                  <path d="M0 0 138 72v13L0 13Z" fill={`url(#${id})`} />
+                  <path d="M0 0 138-72 276 0 138 72Z" fill={i === 1 ? '#155747' : '#dce9d5'} />
+                </g>
+                <g transform="matrix(1 .522 -1 .522 138 -72)">{planes[i]}</g>
+              </g>
+              <path d="M265 -7 282 -21H317" stroke="currentColor" fill="none" />
+              <circle cx="265" cy="-7" r="3.5" fill="var(--paper)" stroke="currentColor" strokeWidth="1.5" />
+              <circle cx="317" cy="-21" r="3" fill="currentColor" />
+            </g>
+          ))}
+        </svg>
+        {layers.map((layer, i) => (
+          <button key={layer.name} className="system-layer" type="button"
+            style={{ top: `${(65 + 92 * i) / 374 * 100}%` }}
+            aria-pressed={selected === i}
+            aria-controls={id+'-description'}
+            onPointerEnter={event => { if (event.pointerType === 'mouse') setPreview(i) }}
+            onPointerLeave={() => setPreview(null)}
+            onFocus={event => { if (event.currentTarget.matches(':focus-visible')) setPreview(i) }}
+            onBlur={() => setPreview(null)}
+            onClick={() => toggle(i)}>
+            <span className="layer-label">{layer.name}</span>
+            <span className="layer-tools">{layer.tools}</span>
+            <span className="layer-label compact">{layer.short}</span>
+            <span className="layer-tools compact">{layer.compact}</span>
+          </button>
+        ))}
       </div>
-
-      <svg
-        viewBox="0 0 480 338"
-        className="hero-diagram-svg"
-        role="img"
-        aria-label="Diagram connecting SQL and Data Analytics at the foundation to Artificial Intelligence and Software Engineering"
-      >
-        <defs>
-          <pattern
-            id={gridId}
-            width="28"
-            height="28"
-            patternUnits="userSpaceOnUse"
-          >
-            <path
-              d="M 28 0 L 0 0 0 28"
-              fill="none"
-              stroke="rgba(255,255,255,0.03)"
-              strokeWidth="1"
-            />
-          </pattern>
-        </defs>
-
-        <rect width="480" height="338" fill={`url(#${gridId})`} />
-
-        {/* Subtle Architectural Hairlines */}
-        <line x1="24" y1="68" x2="456" y2="68" className="diag-axis" />
-        <line x1="24" y1="170" x2="456" y2="170" className="diag-axis" />
-        <line x1="24" y1="272" x2="456" y2="272" className="diag-axis" />
-
-        {/* Vertical Conduits */}
-        <path
-          d="M 150 238 L 150 218 L 200 218 L 200 202"
-          className="diag-path"
-        />
-        <path
-          d="M 330 238 L 330 218 L 280 218 L 280 202"
-          className="diag-path"
-        />
-        <line x1="240" y1="138" x2="240" y2="100" className="diag-path-accent" />
-        <path d="M 84 238 L 84 68 L 118 68" className="diag-path-subtle" />
-        <path d="M 396 238 L 396 68 L 362 68" className="diag-path-subtle" />
-
-        <circle cx="240" cy="119" r="3" className="diag-pin" />
-
-        {/* Layer 3: Software Engineering */}
-        <g
-          className={`diag-group diag-enter-3${stateClass('app')}`}
-          onMouseEnter={() => setActive('app')}
-          onMouseLeave={() => setActive(null)}
-        >
-          <text x="24" y="26" className="diag-layer-label">
-            APPLICATION
-          </text>
-          <rect
-            x="118"
-            y="36"
-            width="244"
-            height="64"
-            rx="3"
-            className="diag-box diag-box-accent"
-          />
-          <line x1="118" y1="36" x2="362" y2="36" className="diag-top-edge" />
-          <text x="136" y="63" className="diag-title">
-            Software Engineering
-          </text>
-          <text x="136" y="83" className="diag-sub">
-            FastAPI · React · TypeScript
-          </text>
-        </g>
-
-        {/* Layer 2: Artificial Intelligence */}
-        <g
-          className={`diag-group diag-enter-2${stateClass('ai')}`}
-          onMouseEnter={() => setActive('ai')}
-          onMouseLeave={() => setActive(null)}
-        >
-          <text x="24" y="128" className="diag-layer-label">
-            INTELLIGENCE
-          </text>
-          <rect
-            x="108"
-            y="138"
-            width="264"
-            height="64"
-            rx="3"
-            className="diag-box"
-          />
-          <text x="126" y="165" className="diag-title">
-            Artificial Intelligence
-          </text>
-          <text x="126" y="185" className="diag-sub">
-            ML Scoring · Online No-Regret Learning
-          </text>
-        </g>
-
-        {/* Layer 1: SQL & Data Analytics */}
-        <g
-          className={`diag-group diag-enter-1${stateClass('data')}`}
-          onMouseEnter={() => setActive('data')}
-          onMouseLeave={() => setActive(null)}
-        >
-          <text x="24" y="228" className="diag-layer-label">
-            DATA CORE
-          </text>
-          <line
-            x1="224"
-            y1="272"
-            x2="256"
-            y2="272"
-            className="diag-path-accent"
-          />
-          <rect
-            x="52"
-            y="238"
-            width="172"
-            height="68"
-            rx="3"
-            className="diag-box"
-          />
-          <text x="68" y="266" className="diag-title">
-            SQL
-          </text>
-          <text x="68" y="286" className="diag-sub">
-            MySQL · Relational Logic
-          </text>
-
-          <rect
-            x="256"
-            y="238"
-            width="172"
-            height="68"
-            rx="3"
-            className="diag-box"
-          />
-          <text x="272" y="266" className="diag-title">
-            Data Analytics
-          </text>
-          <text x="272" y="286" className="diag-sub">
-            Power BI · DAX · Modeling
-          </text>
-        </g>
-      </svg>
-
-      <figcaption className="hero-diagram-caption" aria-live="polite">
-        {active ? DISCIPLINE_CAPTION[active] : DISCIPLINE_CAPTION.all}
-      </figcaption>
+      <figcaption id={id+'-description'} aria-live="polite">{active !== null && layers[active].detail}</figcaption>
     </figure>
   )
 }
 
 export function Hero() {
-  const verifiedSocials = CONTACT_DATA.socials.filter(
-    (s): s is SocialLink & { url: string } => Boolean(s.url),
-  )
-
+  const paper = RESEARCH_DATA[0].paperUrl
   return (
-    <section id="home" className="hero-section" aria-labelledby="hero-heading">
-      <div className="container hero-grid">
-        <div className="hero-content">
-          <p className="hero-location">
-            AI &amp; Data Science Undergraduate · Chennai
-          </p>
-
-          <h1 id="hero-heading" className="hero-title">
-            {HERO_DATA.name}
-          </h1>
-
-          <p className="hero-intro">{HERO_DATA.introduction}</p>
-
-          <div className="hero-actions">
-            <a href={HERO_DATA.primaryCta.href} className="btn btn-primary">
-              <span>{HERO_DATA.primaryCta.label}</span>
-              <ArrowRight size={16} aria-hidden="true" />
-            </a>
-            <a href={HERO_DATA.secondaryCta.href} className="btn btn-secondary">
-              <Mail size={16} aria-hidden="true" />
-              <span>{HERO_DATA.secondaryCta.label}</span>
-            </a>
-          </div>
-
-          <div className="hero-meta-bar">
-            <ul className="hero-disciplines" aria-label="Core disciplines">
-              {HERO_DATA.interests.map((interest) => (
-                <li key={interest}>{interest}</li>
-              ))}
-            </ul>
-
-            {verifiedSocials.length > 0 && (
-              <ul className="hero-socials" aria-label="External profiles">
-                {verifiedSocials.map((social) => (
-                  <li key={social.label}>
-                    <a
-                      href={social.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="hero-social-link"
-                    >
-                      <span>{social.label}</span>
-                      <ArrowUpRight size={13} aria-hidden="true" />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+    <section id="home" className="container hero" tabIndex={-1} aria-labelledby="hero-heading">
+      <div className="hero-content">
+        <p className="hero-degree">{HERO_DATA.role} <span>{HERO_DATA.eyebrow}</span></p>
+        <h1 id="hero-heading">{HERO_DATA.name}</h1>
+        <p className="hero-intro">{HERO_DATA.introduction}</p>
+        <div className="hero-actions">
+          <a className="btn btn-primary" href={HERO_DATA.primaryCta.href}>
+            {HERO_DATA.primaryCta.label} <ArrowDown size={17} aria-hidden="true" />
+          </a>
+          {paper && <a className="btn" href={paper} target="_blank" rel="noopener noreferrer">
+            <span>IEEE paper</span> <ArrowUpRight size={17} aria-hidden="true" />
+          </a>}
         </div>
-
-        <div className="hero-visual">
-          <EngineeringSystemsDiagram />
+        <div className="hero-meta">
+          <span><MapPin size={15} aria-hidden="true" />Chennai</span>
+          {CONTACT_DATA.socials.map(({ label, url }) => url && (
+            <a key={label} href={url} target="_blank" rel="noopener noreferrer">
+              {label} <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
+          ))}
         </div>
       </div>
+      <EngineeringSystemsDiagram />
     </section>
   )
 }

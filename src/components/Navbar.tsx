@@ -1,248 +1,117 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { Menu, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { ArrowUpRight, Menu, Search, X } from 'lucide-react'
 import { NAV_ITEMS } from '../data/portfolio'
 import './Navbar.css'
 
-export function Navbar() {
-  const [menuOpen, setMenuOpen] = useState(false)
-  const [activeHref, setActiveHref] = useState('#home')
-  const [indicator, setIndicator] = useState({ left: 0, width: 0, ready: false })
-  const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({})
-  const navListRef = useRef<HTMLUListElement | null>(null)
-  const progressFillRef = useRef<HTMLDivElement | null>(null)
+const isMac = /Mac|iPhone|iPad/.test(navigator.platform)
 
-  const updateIndicator = useCallback((href: string) => {
-    const activeLink = linkRefs.current[href]
-    if (!activeLink) return
-    setIndicator({
-      left: activeLink.offsetLeft,
-      width: activeLink.offsetWidth,
-      ready: true,
-    })
-  }, [])
+export function Navbar({ onSearch }: { onSearch: () => void }) {
+  const [open, setOpen] = useState(false)
+  const [current, setCurrent] = useState('#home')
+  const header = useRef<HTMLElement>(null)
+  const toggle = useRef<HTMLButtonElement>(null)
+  const progress = useRef<HTMLDivElement>(null)
 
-  // Active section tracking (handles top-of-page, middle sections, and bottom-of-page Contact)
   useEffect(() => {
-    const sectionIds = NAV_ITEMS.map((item) => item.href.replace('#', ''))
-    const sections = sectionIds
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => el !== null)
-
-    if (sections.length === 0) return
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const atBottom =
-          window.scrollY + window.innerHeight >=
-          document.documentElement.scrollHeight - 24
-        if (atBottom) {
-          setActiveHref('#contact')
-          return
-        }
-        if (window.scrollY < 48) {
-          setActiveHref('#home')
-          return
-        }
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActiveHref(`#${entry.target.id}`)
-          }
-        }
-      },
-      { rootMargin: '-28% 0px -56% 0px' },
-    )
-
-    for (const section of sections) {
-      observer.observe(section)
-    }
-
-    const handleBoundaryScroll = () => {
-      if (window.scrollY < 48) {
-        setActiveHref('#home')
-        return
+    const sections = NAV_ITEMS.map(({ href }) => document.querySelector(href))
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const distance = document.documentElement.scrollHeight - window.innerHeight
+      const ratio = distance > 0 ? Math.max(0, Math.min(1, window.scrollY / distance)) : 0
+      const line = Math.max((header.current?.clientHeight ?? 0) + 10, innerHeight * .26)
+      let active = '#home'
+      for (const section of sections) {
+        if (section && section.getBoundingClientRect().top <= line) active = '#' + section.id
       }
-      const atBottom =
-        window.scrollY + window.innerHeight >=
-        document.documentElement.scrollHeight - 24
-      if (atBottom) {
-        setActiveHref('#contact')
-      }
+      // On tall screens the last two anchors can share the same scroll position.
+      const atEnd = window.scrollY >= distance - 2
+      const targetingExperience = location.hash === '#experience' &&
+        (document.getElementById('experience')?.getBoundingClientRect().top ?? 0) >=
+          (header.current?.clientHeight ?? 0) - 2
+      setCurrent(atEnd ? (targetingExperience ? '#experience' : '#contact') : active)
+      if (progress.current) progress.current.style.transform = `scaleX(${ratio})`
     }
-
-    window.addEventListener('scroll', handleBoundaryScroll, { passive: true })
-
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    const observer = new ResizeObserver(schedule)
+    observer.observe(document.body)
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    window.addEventListener('hashchange', schedule)
+    update()
     return () => {
       observer.disconnect()
-      window.removeEventListener('scroll', handleBoundaryScroll)
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+      window.removeEventListener('hashchange', schedule)
+      cancelAnimationFrame(frame)
     }
   }, [])
 
-  // Zero-rerender GPU scroll progress rail
   useEffect(() => {
-    let frameId: number | null = null
-
-    const updateProgress = () => {
-      const scrollable =
-        document.documentElement.scrollHeight - window.innerHeight
-      const ratio =
-        scrollable > 0
-          ? Math.min(1, Math.max(0, window.scrollY / scrollable))
-          : 0
-      if (progressFillRef.current) {
-        progressFillRef.current.style.transform = `scaleX(${ratio})`
-      }
-      frameId = null
+    if (!open) return
+    const desktop = window.matchMedia('(min-width: 871px)')
+    const close = () => setOpen(false)
+    const outside = (event: Event) => {
+      if (event.target instanceof Node && !header.current?.contains(event.target)) close()
     }
-
-    const handleScroll = () => {
-      if (frameId !== null) return
-      frameId = window.requestAnimationFrame(updateProgress)
-    }
-
-    updateProgress()
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    window.addEventListener('resize', handleScroll, { passive: true })
-    return () => {
-      window.removeEventListener('scroll', handleScroll)
-      window.removeEventListener('resize', handleScroll)
-      if (frameId !== null) window.cancelAnimationFrame(frameId)
-    }
-  }, [])
-
-  // Keep sliding underline aligned on active change, resize, and web-font load
-  useEffect(() => {
-    const rafId = window.requestAnimationFrame(() => updateIndicator(activeHref))
-    const handleResize = () => updateIndicator(activeHref)
-    window.addEventListener('resize', handleResize)
-
-    let resizeObserver: ResizeObserver | null = null
-    if (navListRef.current && 'ResizeObserver' in window) {
-      resizeObserver = new ResizeObserver(() => updateIndicator(activeHref))
-      resizeObserver.observe(navListRef.current)
-    }
-
-    if (document.fonts?.ready) {
-      void document.fonts.ready.then(() => updateIndicator(activeHref))
-    }
-
-    return () => {
-      window.cancelAnimationFrame(rafId)
-      window.removeEventListener('resize', handleResize)
-      resizeObserver?.disconnect()
-    }
-  }, [activeHref, updateIndicator])
-
-  useEffect(() => {
-    if (!menuOpen) return
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setMenuOpen(false)
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' || ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k')) {
+        toggle.current?.focus()
+        close()
       }
     }
+    document.addEventListener('keydown', onKey)
+    document.addEventListener('pointerdown', outside)
+    document.addEventListener('focusin', outside)
+    desktop.addEventListener('change', close)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('pointerdown', outside)
+      document.removeEventListener('focusin', outside)
+      desktop.removeEventListener('change', close)
+    }
+  }, [open])
 
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [menuOpen])
-
-  const handleLinkClick = (href: string) => {
-    setActiveHref(href)
-    setMenuOpen(false)
-  }
+  const links = NAV_ITEMS.slice(1).map(({ label, href }) => (
+    <a key={href} href={href} onClick={() => setOpen(false)}
+      aria-current={current === href ? 'location' : undefined}>
+      {label}
+      {href === '#contact' && <ArrowUpRight size={16} aria-hidden="true" />}
+    </a>
+  ))
 
   return (
-    <header className="site-header">
+    <header className="site-header" ref={header}>
       <div className="container navbar">
-        <a
-          href="#home"
-          className="navbar-brand"
-          aria-label="Vishweshwar R home"
-          onClick={() => handleLinkClick('#home')}
-        >
-          <span className="brand-monogram" aria-hidden="true">
-            VR<span className="brand-period">.</span>
-          </span>
-          <span className="brand-divider" aria-hidden="true" />
-          <span className="brand-name">Vishweshwar R</span>
+        <a className="wordmark" aria-label="Vishweshwar R home" href="#home"
+          aria-current={current === '#home' ? 'location' : undefined} onClick={() => setOpen(false)}>
+          VR<span>.</span>
         </a>
-
-        <nav className="navbar-nav" aria-label="Primary navigation">
-          <ul ref={navListRef} className="navbar-links">
-            {NAV_ITEMS.map((item) => {
-              const isActive = activeHref === item.href
-              return (
-                <li key={item.href}>
-                  <a
-                    ref={(el) => {
-                      linkRefs.current[item.href] = el
-                    }}
-                    href={item.href}
-                    className={`navbar-link${isActive ? ' is-active' : ''}`}
-                    aria-current={isActive ? 'page' : undefined}
-                    onClick={() => handleLinkClick(item.href)}
-                  >
-                    {item.label}
-                  </a>
-                </li>
-              )
-            })}
-            <span
-              className={`navbar-slider${indicator.ready ? ' is-ready' : ''}`}
-              aria-hidden="true"
-              style={{
-                transform: `translateX(${indicator.left}px) scaleX(${indicator.width})`,
-              }}
-            />
-          </ul>
-        </nav>
-
-        <button
-          type="button"
-          className="navbar-toggle"
-          aria-expanded={menuOpen}
-          aria-controls="mobile-navigation"
-          aria-label={
-            menuOpen ? 'Close navigation menu' : 'Open navigation menu'
-          }
-          onClick={() => setMenuOpen((prev) => !prev)}
-        >
-          {menuOpen ? (
-            <X size={20} aria-hidden="true" />
-          ) : (
-            <Menu size={20} aria-hidden="true" />
-          )}
+        <nav className="desktop-links" aria-label="Primary navigation">{links.slice(0, -1)}</nav>
+        <button className="search-shortcut" type="button" aria-label="Open command palette"
+          title="Search sections and profiles" aria-keyshortcuts="Control+k Meta+k" aria-haspopup="dialog"
+          onClick={() => { setOpen(false); onSearch() }}>
+          <Search size={17} aria-hidden="true" />
+          <kbd>{isMac ? '⌘ K' : 'Ctrl K'}</kbd>
+        </button>
+        <div className="contact-link">{links.at(-1)}</div>
+        <button className="navbar-toggle" ref={toggle} type="button" aria-expanded={open}
+          aria-controls="mobile-navigation" aria-label={open ? 'Close navigation menu' : 'Open navigation menu'}
+          onClick={() => setOpen(!open)}>
+          {open ? <X size={23} aria-hidden="true" /> : <Menu size={23} aria-hidden="true" />}
         </button>
       </div>
-
-      <div className="scroll-progress-track" aria-hidden="true">
-        <div ref={progressFillRef} className="scroll-progress-fill" />
-      </div>
-
-      {menuOpen && (
-        <nav
-          id="mobile-navigation"
-          className="mobile-nav"
-          aria-label="Mobile navigation"
-        >
-          <ul className="container mobile-nav-links">
-            {NAV_ITEMS.map((item) => {
-              const isActive = activeHref === item.href
-              return (
-                <li key={item.href}>
-                  <a
-                    href={item.href}
-                    className={`mobile-nav-link${isActive ? ' is-active' : ''}`}
-                    aria-current={isActive ? 'page' : undefined}
-                    onClick={() => handleLinkClick(item.href)}
-                  >
-                    {item.label}
-                  </a>
-                </li>
-              )
-            })}
-          </ul>
-        </nav>
-      )}
+      <nav id="mobile-navigation" aria-label="Mobile navigation" hidden={!open}>
+        <div className="container">
+          <a href="#home" aria-current={current === '#home' ? 'location' : undefined}
+            onClick={() => setOpen(false)}>Home</a>
+          {links}
+        </div>
+      </nav>
+      <div className="scroll-progress-fill" ref={progress} aria-hidden="true" />
     </header>
   )
 }

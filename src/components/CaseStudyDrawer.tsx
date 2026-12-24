@@ -1,20 +1,8 @@
-import { useEffect, useRef } from 'react'
-import { createPortal } from 'react-dom'
-import { ArrowUpRight, BookOpen, GitBranch, Lock, X } from 'lucide-react'
-import { PROJECTS_DATA, RESEARCH_DATA } from '../data/portfolio'
-import {
-  CabpFrameworkSvg,
-  EnterprisePulseAnalyticsSvg,
-  PayPulseArchitectureSvg,
-} from './ProjectVisuals'
+import { ArrowUpRight, LockKeyhole, X } from 'lucide-react'
+import { PROJECTS_DATA, RESEARCH_DATA, type ProjectId } from '../data/portfolio'
+import { Modal } from './Modal'
+import { ProjectDiagram } from './ProjectDiagram'
 import './CaseStudyDrawer.css'
-
-export type CaseStudyId = 'paypulse' | 'enterprisepulse' | 'cabp'
-
-interface CaseStudyDrawerProps {
-  projectId: CaseStudyId | null
-  onClose: () => void
-}
 
 interface CaseStudyNarrative {
   index: string
@@ -25,27 +13,27 @@ interface CaseStudyNarrative {
   outcomes: string
 }
 
-const CASE_STUDY_CONTENT: Record<CaseStudyId, CaseStudyNarrative> = {
+const CASE_STUDY_CONTENT: Record<ProjectId, CaseStudyNarrative> = {
   paypulse: {
     index: '01',
-    category: 'Featured Flagship Platform',
+    category: 'Accounts receivable',
     problem:
-      'Accounts receivable teams require structured prioritization to decide which overdue invoices warrant immediate follow-up versus standard scheduling.',
+      'Collections teams need to decide which overdue invoices to follow up on immediately and which can wait for a scheduled review.',
     architecture:
-      'Relational financial records stored in MySQL are validated and served via FastAPI endpoints into an explainable machine learning scoring engine, surfacing ranked collection queues in a React interface.',
+      'FastAPI validates invoice records from MySQL and extracts features for the risk model. The React interface then groups the ranked invoices into three follow-up tiers.',
     decisions: [
       'Separated MySQL invoice ledger modeling from FastAPI scoring services so feature extraction remains decoupled and testable.',
-      'Paired machine learning risk scoring with transparent priority drivers rather than black-box classifications.',
+      'Displayed the factors behind each risk score so the collections team can see why an invoice received its priority.',
       'Organized the React frontend around prioritized collection tiers (P1, P2, P3) for clear operational triage.',
     ],
     outcomes:
-      'Delivered as an end-to-end financial intelligence and collections prioritization platform (private case study; no public repository or live demo linked).',
+      'The platform connects the invoice ledger, scoring service and collections queue in one workflow. The repository is private.',
   },
   enterprisepulse: {
     index: '02',
     category: 'Business Analytics · ASUSE 2025',
     problem:
-      'Understanding enterprise digital adoption across survey records requires clean relational aggregation before visual exploration across multiple operational dimensions.',
+      'Comparing how businesses use digital tools requires consistent definitions across survey records. The analysis starts with preparing those records for comparison.',
     architecture:
       'ASUSE 2025 survey records are queried and aggregated in MySQL/SQL, then structured into a Power BI semantic model powered by DAX measures across four adoption dimensions.',
     decisions: [
@@ -53,17 +41,17 @@ const CASE_STUDY_CONTENT: Record<CaseStudyId, CaseStudyNarrative> = {
       'Modeled DAX measures consistently across Digital Tools, Online Presence, Digital Payments, and Record Systems.',
     ],
     outcomes:
-      'Published open-source repository documenting the SQL modeling and Power BI analytical framework for ASUSE 2025 digital adoption analysis.',
+      'The public repository documents the SQL modeling and Power BI workflow for analyzing digital adoption in ASUSE 2025.',
   },
   cabp: {
     index: '03',
     category: 'Research Engineering Framework',
     problem:
-      'Static bug prioritization heuristics fail to adapt when repository context shifts, while opaque ML rankers make engineering triage decisions difficult to audit.',
+      'A fixed bug ranking can become outdated as a repository changes. Engineers also need to understand why one issue takes priority over another.',
     architecture:
       'Bug context features feed an interpretable decision-scoring model producing a ranked triage queue, while an online no-regret learning loop calibrates criteria weights sequentially from observed feedback.',
     decisions: [
-      'Used online no-regret learning rather than batch retraining so scoring weights adapt continuously across incoming bug streams.',
+      'Used online no-regret learning to update weights as new feedback arrives without waiting for batch retraining.',
       'Maintained transparent decision scoring weights so prioritization rationale stays inspectable alongside triage outputs.',
     ],
     outcomes:
@@ -71,195 +59,60 @@ const CASE_STUDY_CONTENT: Record<CaseStudyId, CaseStudyNarrative> = {
   },
 }
 
-const FOCUSABLE_SELECTOR =
-  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+interface CaseStudyDrawerProps {
+  projectId: ProjectId
+  onClose: () => void
+}
 
 export function CaseStudyDrawer({ projectId, onClose }: CaseStudyDrawerProps) {
-  const panelRef = useRef<HTMLDivElement | null>(null)
-  const closeBtnRef = useRef<HTMLButtonElement | null>(null)
-  const previousFocusRef = useRef<HTMLElement | null>(null)
-
-  useEffect(() => {
-    if (!projectId) return
-
-    previousFocusRef.current =
-      document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : null
-
-    const prevOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-
-    const focusTimer = window.setTimeout(() => {
-      closeBtnRef.current?.focus()
-    }, 20)
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault()
-        onClose()
-        return
-      }
-
-      if (event.key === 'Tab' && panelRef.current) {
-        const focusables = Array.from(
-          panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
-        )
-        if (focusables.length === 0) return
-
-        const first = focusables[0]
-        const last = focusables[focusables.length - 1]
-
-        if (event.shiftKey && document.activeElement === first) {
-          event.preventDefault()
-          last.focus()
-        } else if (!event.shiftKey && document.activeElement === last) {
-          event.preventDefault()
-          first.focus()
-        }
-      }
-    }
-
-    window.addEventListener('keydown', handleKeyDown)
-
-    return () => {
-      window.clearTimeout(focusTimer)
-      window.removeEventListener('keydown', handleKeyDown)
-      document.body.style.overflow = prevOverflow
-      if (previousFocusRef.current?.isConnected) {
-        previousFocusRef.current.focus()
-      }
-    }
-  }, [onClose, projectId])
-
-  if (!projectId) return null
-
-  const project = PROJECTS_DATA.find((p) => p.id === projectId)
-  const narrative = CASE_STUDY_CONTENT[projectId]
-  const research =
-    projectId === 'cabp'
-      ? RESEARCH_DATA.find((r) => r.id === 'cabp-icosics-2026')
-      : undefined
-
+  const project = PROJECTS_DATA.find(item => item.id === projectId)
   if (!project) return null
 
-  return createPortal(
-    <div
-      className="drawer-backdrop"
-      role="presentation"
-      onClick={(event) => {
-        if (event.target === event.currentTarget) onClose()
-      }}
-    >
-      <div
-        ref={panelRef}
-        className="drawer-panel"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="drawer-title"
-      >
-        <div className="drawer-header">
-          <div className="drawer-header-meta">
-            <span className="drawer-index">{narrative.index}</span>
-            <span className="drawer-sep" aria-hidden="true" />
-            <span className="drawer-category">{narrative.category}</span>
-          </div>
+  const narrative = CASE_STUDY_CONTENT[projectId]
+  const paper = projectId === 'cabp' ? RESEARCH_DATA[0].paperUrl : undefined
 
-          <button
-            ref={closeBtnRef}
-            type="button"
-            className="drawer-close-btn"
-            onClick={onClose}
-            aria-label="Close case study drawer"
-          >
-            <X size={18} aria-hidden="true" />
-          </button>
-        </div>
-
-        <div className="drawer-body">
-          <h2 id="drawer-title" className="drawer-title">
-            {project.title}
-          </h2>
-          <p className="drawer-subtitle">{project.description}</p>
-
-          <div className="drawer-visual-zoom">
-            {projectId === 'paypulse' && <PayPulseArchitectureSvg />}
-            {projectId === 'enterprisepulse' && (
-              <EnterprisePulseAnalyticsSvg animateBars={true} />
-            )}
-            {projectId === 'cabp' && <CabpFrameworkSvg />}
-          </div>
-
-          <div className="drawer-sections">
-            <section className="drawer-section">
-              <h3>Problem</h3>
-              <p>{narrative.problem}</p>
-            </section>
-
-            <section className="drawer-section">
-              <h3>Architecture</h3>
-              <p>{narrative.architecture}</p>
-            </section>
-
-            <section className="drawer-section">
-              <h3>Key Engineering Decisions</h3>
-              <ul className="drawer-list">
-                {narrative.decisions.map((decision) => (
-                  <li key={decision}>{decision}</li>
-                ))}
-              </ul>
-            </section>
-
-            <section className="drawer-section">
-              <h3>Outcome &amp; Verified Context</h3>
-              <p>{narrative.outcomes}</p>
-            </section>
-
-            <section className="drawer-section">
-              <h3>Stack</h3>
-              <ul className="drawer-stack" aria-label={`${project.title} stack`}>
-                {project.tags.map((tag) => (
-                  <li key={tag}>{tag}</li>
-                ))}
-              </ul>
-            </section>
-          </div>
-        </div>
-
-        <div className="drawer-footer">
-          {project.githubUrl ? (
-            <a
-              href={project.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-primary"
-            >
-              <GitBranch size={15} aria-hidden="true" />
-              <span>View GitHub Repository</span>
-              <ArrowUpRight size={15} aria-hidden="true" />
-            </a>
-          ) : (
-            <span className="drawer-private-badge">
-              <Lock size={13} aria-hidden="true" />
-              <span>Private Repository</span>
-            </span>
-          )}
-
-          {research?.paperUrl && (
-            <a
-              href={research.paperUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-secondary"
-            >
-              <BookOpen size={15} aria-hidden="true" />
-              <span>Read on IEEE Xplore</span>
-              <ArrowUpRight size={15} aria-hidden="true" />
-            </a>
-          )}
-        </div>
+  return (
+    <Modal className="drawer-panel" labelledBy="drawer-title" onClose={onClose}>
+      <div className="drawer-header">
+        <span className="label">Case study {narrative.index}</span>
+        <span>{narrative.category}</span>
+        <button type="button" className="drawer-close-btn" onClick={onClose} aria-label="Close case study drawer">
+          <X size={22} aria-hidden="true" />
+        </button>
       </div>
-    </div>,
-    document.body,
+      <div className="drawer-body" tabIndex={0} data-initial-focus role="region" aria-label={project.title+' case study details'}>
+        <h2 id="drawer-title">{project.title}</h2>
+        <p className="drawer-subtitle">{project.subtitle}</p>
+        <h3>{project.question}</h3>
+        <p>{narrative.problem}</p>
+        <div className="drawer-visual">
+          <ProjectDiagram id={projectId} />
+        </div>
+        <h3>System design</h3>
+        <p>{narrative.architecture}</p>
+        <h3>Engineering decisions</h3>
+        <ol>
+          {narrative.decisions.map(decision => <li key={decision}>{decision}</li>)}
+        </ol>
+        <h3>{paper ? 'Publication' : 'Implementation'}</h3>
+        <p>{narrative.outcomes}</p>
+        <ul className="tool-list" aria-label="Technologies and methods">
+          {project.tags.map(tag => <li key={tag}>{tag}</li>)}
+        </ul>
+      </div>
+      <div className="drawer-footer">
+        {project.githubUrl ? (
+          <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+            GitHub <ArrowUpRight size={16} aria-hidden="true" />
+          </a>
+        ) : (
+          <span><LockKeyhole size={15} aria-hidden="true" /> Private repository</span>
+        )}
+        {paper && <a href={paper} target="_blank" rel="noopener noreferrer" className="btn">
+          IEEE Xplore <ArrowUpRight size={16} aria-hidden="true" />
+        </a>}
+        <button type="button" onClick={onClose} className="text-link drawer-done">Close</button>
+      </div>
+    </Modal>
   )
 }

@@ -1,87 +1,23 @@
-.about-section {
-  background-color: var(--bg-graphite);
-}
-
-.about-grid {
-  display: grid;
-  grid-template-columns: 0.85fr 1.25fr;
-  gap: 64px;
-  align-items: start;
-}
-
-.about-heading {
-  max-width: 14ch;
-}
-
-.about-content {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
+.about-content { font-size: var(--body); color: #394d46; }
 .about-lead {
-  font-family: var(--font-display);
-  font-size: clamp(1.25rem, 2vw, 1.4375rem);
-  font-weight: 500;
-  line-height: 1.5;
-  letter-spacing: -0.02em;
-  color: var(--text-primary);
-  max-width: 48ch;
+  max-width: 46ch;
+  font: 400 clamp(1.65rem, 2.5vw, 2.35rem)/1.22 var(--serif);
+  letter-spacing: -.038em;
+  margin-bottom: 1.25rem;
+  color: var(--ink);
+  text-wrap: pretty;
 }
-
-.about-body {
-  font-size: 1rem;
-  line-height: 1.75;
-  color: var(--text-secondary);
-  max-width: 60ch;
-}
-
-.about-credentials {
-  margin: 12px 0 0;
-  padding-top: 22px;
-  border-top: 1px solid var(--border-strong);
+.about-content p + p { max-width: 64ch; }
+.about dl {
+  margin-top: 2rem;
+  border-top: 1px solid var(--line);
+  padding-top: 1.5rem;
   display: grid;
-  grid-template-columns: 1.2fr 1.3fr 0.7fr;
-  gap: 24px;
+  gap: 1.5rem;
+  grid-template-columns: 1.15fr 1.3fr .8fr;
 }
-
-.about-credential-row {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.about-credential-row dt {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-
-.about-credential-row dd {
-  margin: 0;
-  font-size: 0.9375rem;
-  font-weight: 500;
-  line-height: 1.45;
-  color: var(--text-primary);
-}
-
-@media (max-width: 920px) {
-  .about-grid {
-    grid-template-columns: 1fr;
-    gap: 28px;
-  }
-
-  .about-heading {
-    max-width: none;
-  }
-}
-
-@media (max-width: 640px) {
-  .about-credentials {
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
+.about dd { margin-top: .4rem; font-size: .96rem; color: var(--ink); line-height: 1.5; }
+@media (max-width: 600px) {
+  .about dl { grid-template-columns: 1fr; gap: 1.1rem; }
+  .about dd { margin-top: .15rem; }
 }
